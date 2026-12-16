@@ -1,7 +1,7 @@
 # Inbox via Matrix — al je berichten op één plek, op je eigen pc
 
-WhatsApp, Instagram, Messenger en Signal in één app (Element), **inclusief oude berichten**, en antwoorden werkt
-altijd. Alles draait op je eigen pc; je telefoon maakt veilig verbinding via Tailscale.
+WhatsApp, Facebook Messenger en Signal in één app (Element), **inclusief oude berichten**, en antwoorden werkt
+altijd. (Instagram: zie *Goed om te weten*.) Alles draait op je eigen pc; je telefoon maakt veilig verbinding via Tailscale.
 
 ## Installeren: één commando
 
@@ -32,9 +32,12 @@ Daarna eenmalig:
 
 | Bot | Wat je doet |
 |---|---|
-| `@whatsappbot:<server>` | `login qr` → scan de QR-code in WhatsApp → *Gekoppelde apparaten*. Je geschiedenis (tot een jaar) komt binnen. |
-| `@metabot:<server>` | `login` → kies Instagram of Messenger → volg de stappen (je plakt de cookies uit je browser). Herhaal voor de andere. |
-| `@signalbot:<server>` | `login` → scan de QR-code in Signal → *Gekoppelde apparaten*. |
+| `@whatsappbot:<server>` | `login phone` → vul je nummer in → WhatsApp → *Gekoppelde apparaten* → *Apparaat koppelen* → *Koppelen met telefoonnummer* → typ de code. (Of `login qr` en scan de code vanaf een ander scherm.) Je geschiedenis (tot een jaar) komt binnen. |
+| `@metabot:<server>` | `login messenger-lite` → je Facebook-e-mail/telefoon en wachtwoord (en zo nodig je 2FA-code). |
+| `@signalbot:<server>` | `login` → scan de QR-code in Signal → *Gekoppelde apparaten*. Dit moet vanaf een **tweede scherm** (laptop, tablet): zie hieronder. |
+
+**Tweede scherm voor Signal**: zet op een laptop of pc Tailscale (zelfde account) en open daar Element Desktop
+(element.io/download), log in met dezelfde gegevens, en open de chat met `@signalbot`. Scan de QR-code dan met je telefoon.
 
 Klaar: al je gesprekken verschijnen in Element, met een eigen lijstje (space) per dienst.
 
@@ -46,7 +49,9 @@ Klaar: al je gesprekken verschijnen in Element, met een eigen lijstje (space) pe
   2000 berichten). Signal geeft gekoppelde apparaten alleen nieuwe berichten.
 - **WhatsApp**: je telefoon hoeft niet aan te staan, maar open WhatsApp op je telefoon minstens eens per twee weken,
   anders ontkoppelt WhatsApp het apparaat.
-- **Instagram/Messenger** werkt onofficieel. Meta kan een account dat vreemd gedrag vertoont tijdelijk blokkeren;
+- **Instagram** zit er (nog) niet in: de Instagram-bridge wordt sinds kort apart gebouwd en er is geen
+  kant-en-klare versie van. Het wekelijkse onderhoud houdt dit in de gaten en voegt hem toe zodra het kan.
+- **Messenger** werkt onofficieel. Meta kan een account dat vreemd gedrag vertoont tijdelijk blokkeren;
   bij normaal gebruik gebeurt dat zelden.
 - **Meldingen** op je telefoon komen van Element. Zet de meldingen van WhatsApp, Instagram en Signal zelf uit als je
   alleen Element wilt horen.

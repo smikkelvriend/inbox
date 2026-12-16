@@ -142,8 +142,8 @@ function Install-InboxMatrix {
  3. Installeer Element (Play Store / App Store). Kies "Andere server",
     vul https://$ServerName in en log in.
  4. Start een chat met deze bots en stuur "login":
-      @whatsappbot:$ServerName   (scan de QR-code met WhatsApp)
-      @metabot:$ServerName       (kies Instagram of Messenger)
+      @whatsappbot:$ServerName   (stuur "login phone" of "login qr")
+      @metabot:$ServerName       (Facebook Messenger)
       @signalbot:$ServerName     (scan de QR-code met Signal)
 
  Zorg dat Docker Desktop start als je inlogt (Docker Desktop -> Settings ->

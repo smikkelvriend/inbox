@@ -21,3 +21,6 @@
 - Privacy: federatie blijft uit, geen statistieken, Tailscale met `--no-logs-no-support`.
 - Lokaal testen: start dockerd, en draai `INBOX_MATRIX_DIR=… INBOX_SOURCE=matrix INBOX_SERVER_NAME=matrix.test.ts.net
   INBOX_USER=test INBOX_PASSWORD=… bash matrix/install.sh`, daarna `matrix/tests/client_test.py` in de Synapse-container.
+- Instagram: sinds mautrix-meta v26.x is Instagram een aparte build (build-ig.sh in github.com/mautrix/meta) en het
+  image dock.mau.dev/mautrix/meta bevat alleen Facebook/Messenger (bot @metabot). Controleer bij onderhoud of er een
+  kant-en-klaar Instagram-image is (of bouw het betrouwbaar) en voeg dan een service `instagram` toe.

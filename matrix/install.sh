@@ -119,8 +119,8 @@ cat <<DONE
  3. Installeer Element (Play Store / App Store). Kies "Andere server",
     vul https://$SERVER_NAME in en log in.
  4. Start een chat met deze bots en stuur "login":
-      @whatsappbot:$SERVER_NAME   (scan de QR-code met WhatsApp)
-      @metabot:$SERVER_NAME       (kies Instagram of Messenger)
+      @whatsappbot:$SERVER_NAME   (stuur "login phone" of "login qr")
+      @metabot:$SERVER_NAME       (Facebook Messenger)
       @signalbot:$SERVER_NAME     (scan de QR-code met Signal)
 
  Bijwerken: voer hetzelfde installatiecommando opnieuw uit.
