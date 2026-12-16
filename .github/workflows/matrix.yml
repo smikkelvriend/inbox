@@ -1,0 +1,50 @@
+name: Matrix-installatie testen
+# Doorloopt de volledige installatie (install.sh) met Docker en controleert dat Synapse en de drie bridges werken.
+on:
+  push:
+    paths: ['matrix/**', '.github/workflows/matrix.yml']
+  pull_request:
+    paths: ['matrix/**', '.github/workflows/matrix.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Scripts controleren
+        run: |
+          bash -n matrix/install.sh
+          sh -n matrix/setup/bridge-setup.sh
+          python3 -m py_compile matrix/setup/synapse-setup.py matrix/tests/client_test.py
+          python3 -c "import json; json.load(open('matrix/setup/serve.json'))"
+          pwsh -NoProfile -Command '$e = $null; [System.Management.Automation.Language.Parser]::ParseFile("matrix/install.ps1", [ref]$null, [ref]$e) | Out-Null; if ($e) { $e; exit 1 }'
+      - name: Installeren (bash)
+        env:
+          INBOX_MATRIX_DIR: ${{ runner.temp }}/inbox-matrix
+          INBOX_SOURCE: matrix
+          INBOX_SERVER_NAME: matrix.test.ts.net
+          INBOX_USER: test
+          INBOX_PASSWORD: test-password-123
+        run: bash matrix/install.sh
+      - name: Werkt alles?
+        working-directory: ${{ runner.temp }}/inbox-matrix
+        run: |
+          docker compose cp "$GITHUB_WORKSPACE/matrix/tests/client_test.py" synapse:/tmp/t.py
+          docker compose exec -T synapse python /tmp/t.py matrix.test.ts.net test test-password-123
+      - name: Opnieuw uitvoeren (bijwerken) met PowerShell
+        env:
+          INBOX_MATRIX_DIR: ${{ runner.temp }}/inbox-matrix
+          INBOX_SOURCE: matrix
+        run: pwsh -NoProfile -File matrix/install.ps1
+      - name: Werkt alles nog?
+        working-directory: ${{ runner.temp }}/inbox-matrix
+        run: docker compose exec -T synapse python /tmp/t.py matrix.test.ts.net test test-password-123
+      - name: Logs bij een fout
+        if: failure()
+        working-directory: ${{ runner.temp }}/inbox-matrix
+        run: docker compose logs --no-color --tail 100

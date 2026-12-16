@@ -1,5 +1,9 @@
 # Inbox
 
+> **Aanbevolen: [Inbox via Matrix](matrix/README.md)** — WhatsApp, Instagram, Messenger en Signal in één app,
+> mét oude berichten, op je eigen pc, te installeren met één commando. Hieronder staat de Android-app die berichten
+> uit meldingen leest (zonder koppelen, maar zonder geschiedenis).
+
 Android-app die al je berichten van **WhatsApp, Instagram, Facebook/Messenger, Signal en sms** in één inbox laat zien,
 en waarmee je ook kunt antwoorden. Je hoeft niets te koppelen of in te loggen.
 

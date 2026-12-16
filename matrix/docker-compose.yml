@@ -1,0 +1,99 @@
+# Inbox — je eigen Matrix-server met bridges voor WhatsApp, Instagram, Messenger en Signal.
+# Alles draait op deze computer. Installeren en bijwerken: zie README.md (één commando).
+# Je berichten staan in Docker-volumes (inbox-matrix_*), niet in deze map.
+name: inbox-matrix
+
+x-bridge: &bridge
+  restart: unless-stopped
+  depends_on:
+    synapse:
+      condition: service_healthy
+
+services:
+  # Maakt de server bereikbaar voor je eigen apparaten in je Tailscale-netwerk, met https. Niet openbaar op internet.
+  tailscale:
+    image: ghcr.io/tailscale/tailscale:v1.104.7
+    hostname: matrix
+    restart: unless-stopped
+    environment:
+      TS_HOSTNAME: matrix
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_USERSPACE: "true"
+      TS_AUTH_ONCE: "true"
+      TS_SERVE_CONFIG: /config/serve.json
+      # Geen diagnostische logs naar Tailscale sturen.
+      TS_TAILSCALED_EXTRA_ARGS: "--no-logs-no-support"
+    volumes:
+      - tailscale:/var/lib/tailscale
+      - ./setup/serve.json:/config/serve.json:ro
+
+  postgres:
+    image: public.ecr.aws/docker/library/postgres:16.16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: synapse
+      POSTGRES_DB: synapse
+      POSTGRES_PASSWORD_FILE: /shared/postgres_password
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --lc-collate=C --lc-ctype=C"
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - shared:/shared:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "synapse", "-d", "synapse"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # De Matrix-server. Federatie staat uit: hij praat met niemand buiten deze installatie.
+  synapse:
+    image: ghcr.io/element-hq/synapse:v1.167.0
+    restart: unless-stopped
+    environment:
+      SYNAPSE_CONFIG_PATH: /data/homeserver.yaml
+    volumes:
+      - synapse:/data
+      - shared:/shared
+      - ./setup:/setup:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8008/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  whatsapp:
+    <<: *bridge
+    image: dock.mau.dev/mautrix/whatsapp:v26.12
+    volumes:
+      - whatsapp:/data
+      - shared:/shared
+      - ./setup:/setup:ro
+
+  # Instagram én Messenger: bij het inloggen kies je welke (je kunt ook allebei koppelen).
+  meta:
+    <<: *bridge
+    image: dock.mau.dev/mautrix/meta:v26.12
+    volumes:
+      - meta:/data
+      - shared:/shared
+      - ./setup:/setup:ro
+
+  signal:
+    <<: *bridge
+    image: dock.mau.dev/mautrix/signal:v26.12
+    volumes:
+      - signal:/data
+      - shared:/shared
+      - ./setup:/setup:ro
+
+volumes:
+  tailscale:
+  postgres:
+  synapse:
+  shared:
+  whatsapp:
+  meta:
+  signal:

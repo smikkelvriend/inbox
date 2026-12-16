@@ -9,3 +9,15 @@
   Een update moet altijd met dezelfde sleutel ondertekend worden (secrets in de repository).
 - Nooit de `applicationId` of de ondertekeningssleutel wijzigen: dan kan de app niet meer updaten.
 - Database-schemawijzigingen via `onUpgrade` in `data/Store.kt`, zonder berichten te wissen.
+
+## matrix/ (Matrix-server met bridges, de aanbevolen route)
+
+- `matrix/install.sh` en `matrix/install.ps1` doen hetzelfde; wijzig ze altijd samen. Ze moeten opnieuw uitgevoerd
+  kunnen worden zonder iets kwijt te raken (bijwerken = opnieuw uitvoeren).
+- `install.ps1` moet ook in Windows PowerShell 5.1 werken (`irm | iex`): geen PowerShell 7-syntaxis, en
+  `$ErrorActionPreference` blijft 'Continue' met controles op `$LASTEXITCODE`.
+- Image-versies staan vast in `matrix/docker-compose.yml`. Bijwerken: nieuwe tags kiezen, dan moet de workflow
+  "Matrix-installatie testen" slagen. Geen images van Docker Hub (rate limits); gebruik ghcr.io, dock.mau.dev, public.ecr.aws.
+- Privacy: federatie blijft uit, geen statistieken, Tailscale met `--no-logs-no-support`.
+- Lokaal testen: start dockerd, en draai `INBOX_MATRIX_DIR=… INBOX_SOURCE=matrix INBOX_SERVER_NAME=matrix.test.ts.net
+  INBOX_USER=test INBOX_PASSWORD=… bash matrix/install.sh`, daarna `matrix/tests/client_test.py` in de Synapse-container.
