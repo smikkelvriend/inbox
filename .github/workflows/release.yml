@@ -22,14 +22,24 @@ jobs:
             echo "::error::Tag $GITHUB_REF_NAME hoort bij appVersion=$VERSION niet. Gebruik v$VERSION."; exit 1
           fi
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          # Bestaat de release al (bijvoorbeeld met de hand gepubliceerd), dan niets doen.
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $GITHUB_REF_NAME bestaat al."; echo "SKIP=true" >> "$GITHUB_ENV"
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/setup-java@v4
+        if: env.SKIP != 'true'
         with:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
+        if: env.SKIP != 'true'
       - name: Tests
+        if: env.SKIP != 'true'
         run: ./gradlew testDebugUnitTest --console=plain
       - name: Ondertekende release bouwen
+        if: env.SKIP != 'true'
         env:
           KEYSTORE_B64: ${{ secrets.INBOX_KEYSTORE_B64 }}
           INBOX_KEYSTORE_PASSWORD: ${{ secrets.INBOX_KEYSTORE_PASSWORD }}
@@ -45,6 +55,7 @@ jobs:
           "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME"/build-tools | sort -V | tail -1)/apksigner verify --print-certs "out/inbox-$VERSION.apk"
           (cd out && sha256sum *.apk > SHA256SUMS)
       - name: Release publiceren
+        if: env.SKIP != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
