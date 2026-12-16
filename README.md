@@ -47,7 +47,8 @@ app, en dat hoort ook zo). In de code staan geen persoonlijke gegevens.
 ## Een release maken
 
 1. Verhoog `appVersion` in `gradle.properties` en vul `CHANGELOG.md` aan (`## x.y.z`).
-2. Push een tag `vx.y.z`. De workflow *Release* test, bouwt, ondertekent en publiceert de APK.
+2. Zet het op `main`. De workflow *Release* ziet dat er voor die versie nog geen release is, en test, bouwt,
+   ondertekent en publiceert de APK met tag `vx.y.z`. (Met de hand: Actions → Release → Run workflow.)
 
 Benodigde repository-secrets (Settings → Secrets and variables → Actions):
 
