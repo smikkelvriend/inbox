@@ -1,0 +1,52 @@
+name: Release
+# Bouwt een ondertekende APK en publiceert die als GitHub-release. Start op een tag v1.2.3, die gelijk moet zijn
+# aan appVersion in gradle.properties. De app op je telefoon kijkt naar de nieuwste release en biedt die als update aan.
+# Secrets: INBOX_KEYSTORE_B64 (de keystore in base64), INBOX_KEYSTORE_PASSWORD, INBOX_KEY_ALIAS.
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Tag en versie controleren
+        run: |
+          VERSION=$(grep '^appVersion=' gradle.properties | cut -d= -f2)
+          if [ "v$VERSION" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME hoort bij appVersion=$VERSION niet. Gebruik v$VERSION."; exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Tests
+        run: ./gradlew testDebugUnitTest --console=plain
+      - name: Ondertekende release bouwen
+        env:
+          KEYSTORE_B64: ${{ secrets.INBOX_KEYSTORE_B64 }}
+          INBOX_KEYSTORE_PASSWORD: ${{ secrets.INBOX_KEYSTORE_PASSWORD }}
+          INBOX_KEY_ALIAS: ${{ secrets.INBOX_KEY_ALIAS }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then echo "::error::Secret INBOX_KEYSTORE_B64 ontbreekt"; exit 1; fi
+          umask 077
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/inbox.jks"
+          INBOX_KEYSTORE="$RUNNER_TEMP/inbox.jks" ./gradlew assembleRelease --console=plain
+          rm -f "$RUNNER_TEMP/inbox.jks"
+          mkdir -p out
+          cp app/build/outputs/apk/release/app-release.apk "out/inbox-$VERSION.apk"
+          "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME"/build-tools | sort -V | tail -1)/apksigner verify --print-certs "out/inbox-$VERSION.apk"
+          (cd out && sha256sum *.apk > SHA256SUMS)
+      - name: Release publiceren
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOTES=$(awk -v v="## $VERSION" '$0 ~ "^## " {p = ($0 == v || index($0, v " ") == 1)} p' CHANGELOG.md | tail -n +2)
+          gh release create "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" --title "Inbox $VERSION" --notes "${NOTES:-Inbox $VERSION}"
