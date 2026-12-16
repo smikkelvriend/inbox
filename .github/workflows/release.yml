@@ -23,7 +23,12 @@ jobs:
       - name: Is er een nieuwe versie?
         env:
           GH_TOKEN: ${{ github.token }}
+          HAS_KEY: ${{ secrets.INBOX_KEYSTORE_B64 != '' }}
         run: |
+          if [ "$HAS_KEY" != "true" ]; then
+            echo "::warning::Geen ondertekeningssleutel ingesteld (secret INBOX_KEYSTORE_B64): Android-release overgeslagen."
+            echo "SKIP=true" >> "$GITHUB_ENV"; exit 0
+          fi
           VERSION=$(grep '^appVersion=' gradle.properties | cut -d= -f2)
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
@@ -46,7 +51,6 @@ jobs:
           INBOX_KEYSTORE_PASSWORD: ${{ secrets.INBOX_KEYSTORE_PASSWORD }}
           INBOX_KEY_ALIAS: ${{ secrets.INBOX_KEY_ALIAS }}
         run: |
-          if [ -z "$KEYSTORE_B64" ]; then echo "::error::Secret INBOX_KEYSTORE_B64 ontbreekt (zie README)"; exit 1; fi
           umask 077
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/inbox.jks"
           INBOX_KEYSTORE="$RUNNER_TEMP/inbox.jks" ./gradlew assembleRelease --console=plain
